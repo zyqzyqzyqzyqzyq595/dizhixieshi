@@ -1,0 +1,1893 @@
+:root {
+    --primary-blue: #85C6F1;
+    --aux-blue-1: #90CFF4;
+    --aux-blue-2: #C3e4FD;
+    --aux-blue-3: #D6EDFE;
+    --text-primary: #030303;
+    --text-secondary: #333333;
+    --warn-red: #F57676;
+    --warn-orange: #FFA500;
+    --warn-yellow: #E6A23C;
+    --warn-blue: #66B1FF;
+    --warn-green: #71C446;
+    --bg-body: #F4F7FB;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: "Microsoft YaHei", sans-serif;
+}
+
+body {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-body);
+    overflow: hidden;
+    position: relative;
+}
+
+.main-container {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    width: 100%;
+    position: relative;
+}
+
+/* --- 布局核心：防止左右两侧受挤压 --- */
+.sidebar-comp {
+    width: 220px;
+    min-width: 220px;
+    flex-shrink: 0; /* 禁止收缩，确保左侧比例 */
+    background: rgba(255, 255, 255, 0.2);
+    border-right: 1px solid rgba(219, 234, 254, 0.3);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    backdrop-filter: blur(20px);
+    z-index: 10;
+}
+
+/* --- 1. 修正外层布局截断问题 --- */
+.content, .main-layout {
+    flex: 1;
+    display: flex;
+    padding: 12px;
+    gap: 12px;
+    overflow: visible !important; /* 必须为 visible，否则下拉菜单会被裁剪 */
+    position: relative;
+}
+
+/* --- 遮罩层：取消毛玻璃模糊效果 --- */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 5000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: none;
+}
+
+/* --- 导出面板：取消毛玻璃模糊效果 --- */
+#export-panel {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: none;
+}
+
+#export-panel .export-content-box {
+    width: 100%;
+    padding: 10px;
+}
+
+#export-panel .export-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    padding: 10px 0;
+}
+
+/* --- 离线弹窗：确保处于最顶层 --- */
+#offline-modal {
+    position: absolute;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: auto;
+    height: 38%;
+    background: transparent;
+    z-index: 10001 !important; /* 提升至 10001，高于抽屉 */
+    display: none;
+    align-items: stretch;
+}
+
+.offline-panel-content {
+    background: #ffffff;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    /* 仅保留顶部圆角，底部设为0以对齐边框 */
+    border-radius: 12px 12px 0 0;
+    box-shadow: 0 -4px 30px rgba(0, 0, 0, 0.2); /* 调整投影方向向上 */
+    border: 1px solid rgba(219, 234, 254, 0.5);
+    border-bottom: none; /* 去掉底部边框 */
+    overflow: hidden;
+}
+
+#offline-modal .modal-header {
+    padding: 15px 24px;
+    background: linear-gradient(90deg, #f8fbff 0%, #eef6ff 100%);
+    border-bottom: 1px solid #e1e9f1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+#offline-modal .modal-header h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 17px;
+    letter-spacing: 0.5px;
+}
+
+/* 离线标签样式 */
+.status-tag-offline {
+    background: #fff1f0;
+    color: #f5222d;
+    border: 1px solid #ffa39e;
+    padding: 2px 10px;
+    border-radius: 4px;
+    font-weight: bold;
+    font-size: 12px;
+}
+
+#offline-modal .modal-table-wrapper {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 20px;
+}
+
+#offline-modal .dash-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#offline-modal .dash-table th,
+#offline-modal .dash-table td {
+    text-align: center !important;   /* 水平居中 */
+    vertical-align: middle !important; /* 核心修改：垂直居中 */
+    padding: 12px 8px;
+    height: 53px; /* 固定行高确保视觉对齐 */
+    box-sizing: border-box;
+}
+
+#offline-modal .dash-table th {
+    background: #f4f7fa;
+    color: #5c6b77;
+    font-weight: bold;
+    border-bottom: 2px solid #e8eaec;
+}
+
+#offline-modal .dash-table td {
+    border-bottom: 1px solid #f0f0f0;
+    color: #444;
+}
+
+/* 行悬停变色 */
+#offline-modal .dash-table tr:hover td {
+    background-color: #f8faff;
+}
+
+/* 厂商标识 */
+.vendor-tag {
+    color: #1c3d90;
+    background: #e6f7ff;
+    border: 1px solid #91d5ff;
+    padding: 1px 8px;
+    border-radius: 2px;
+    font-size: 12px;
+}
+
+/* 底部页脚美化 */
+.offline-modal-footer {
+    padding: 12px 24px;
+    background: #ffffff;
+    border-top: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.offline-pager-info {
+    font-size: 13px;
+    color: #666;
+}
+
+.offline-pager-ctrl {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.offline-page-select {
+    padding: 2px 5px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 12px;
+    outline: none;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+}
+
+/* --- 二级下拉菜单：分组标题与折叠样式 --- */
+.menu-group-title {
+    padding: 8px 12px;
+    background: #f8fbff;
+    color: #1c3d90;
+    font-weight: bold;
+    font-size: 13px;
+    border-bottom: 1px solid #e1e9f1;
+    cursor: default;
+    display: flex;
+    justify-content: space-between;
+}
+
+.sub-item {
+    padding: 4px 0 4px 25px !important;
+    border-bottom: 1px solid #f9f9f9;
+}
+
+/* --- 关闭按钮：确保在白色窗口布局内的右上角 --- */
+.modal-close {
+    cursor: pointer;
+    font-size: 32px;
+    color: white !important;
+    position: absolute;
+    top: 8px;
+    right: 15px;
+    line-height: 1;
+    z-index: 2000;
+    transition: 0.2s;
+}
+
+.modal-close:hover {
+    opacity: 0.8;
+    transform: scale(1.1);
+}
+
+/* --- 二级下拉菜单样式 --- */
+.menu-group-header {
+    padding: 8px 12px;
+    background: #f0f7ff;
+    color: #1c3d90;
+    font-weight: bold;
+    font-size: 13px;
+    border-bottom: 1px solid #dbeafe;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+}
+
+.metric-sub-list {
+    background: #ffffff;
+}
+
+.sub-item {
+    padding: 4px 0 4px 30px !important;
+    border-bottom: 1px solid #f5f5f5;
+}
+
+.placeholder-text {
+    color: #999 !important;
+    font-size: 13px;
+}
+
+.point-glow-active {
+    animation: point-glow 1s infinite !important;
+    z-index: 1000 !important;
+}
+
+/* =========================================================
+   模块：深度分析大屏美化 (适配分辨率与呼吸感)
+   ========================================================= */
+#analysis-modal .analysis-modal {
+    width: 88vw;
+    height: 88vh;
+    max-width: 1600px;
+    background: #ffffff;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 0 60px rgba(0, 21, 41, 0.45);
+    border: 1px solid #dbe3eb;
+}
+
+.analysis-header {
+    padding: 0 25px;
+    background: linear-gradient(90deg, #85C6F1 0%, #90CFF4 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 55px;
+    flex-shrink: 0;
+}
+
+.filter-bar {
+    padding: 15px 25px;
+    background: #ffffff;
+    border-bottom: 1px solid #e8ecef;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.filter-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #444;
+    font-weight: bold;
+    position: relative;
+}
+
+.filter-left-group {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+.multi-item {
+    padding: 6px 0;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.multi-item:hover {
+    background: #f8fbff;
+}
+
+.multi-item input {
+    cursor: pointer;
+}
+
+/* --- 深度分析：指标选择按钮及多选下拉框布局优化 --- */
+#metric-select-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 160px;
+    height: 30px;
+    background: #fff;
+    border: 1px solid #dcdfe6;
+    padding: 0 10px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#metric-select-btn:hover {
+    border-color: #1c3d90;
+}
+
+#metric-btn-label.placeholder-text {
+    color: #999 !important;
+    text-align: center;
+    flex: 1;
+    font-size: 13px;
+}
+
+#metric-btn-label {
+    font-size: 13px;
+    color: #333;
+    flex: 1;
+}
+
+#metric-items-container {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: #ffffff;
+    border: 1px solid #1c3d90;
+    border-radius: 4px;
+    z-index: 9999;
+    padding: 8px 0;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    width: 200px;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+#metric-items-container .multi-item {
+    padding: 8px 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: 0.2s;
+}
+
+#metric-items-container .multi-item:hover {
+    background: #f0f7ff;
+}
+
+.analysis-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    background: #f0f4f8;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.analysis-body::-webkit-scrollbar {
+    display: none;
+}
+
+.chart-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    height: 480px;
+    flex-shrink: 0;
+}
+
+.chart-box {
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #dbe3eb;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+.chart-box:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+#metric-items-container,
+#device-items-container {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: #ffffff;
+    border: 1px solid #1c3d90;
+    border-radius: 4px;
+    z-index: 9999;
+    padding: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    width: 240px;
+    max-height: 350px;
+    overflow-y: auto;
+}
+
+.metric-tag {
+    padding: 4px 12px;
+    font-size: 11px;
+    border: 1px solid #d1d9e0;
+    border-radius: 20px;
+    cursor: pointer;
+    color: #5c6b77;
+    background: #fff;
+    transition: 0.2s;
+}
+
+.metric-tag.active {
+    background: #1c3d90;
+    color: #fff;
+    border-color: #1c3d90;
+    box-shadow: 0 2px 6px rgba(28, 61, 144, 0.3);
+}
+
+.table-section {
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #dbe3eb;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 300px;
+}
+
+.scroll-table-wrapper {
+    flex: 1;
+    overflow-x: auto;
+    overflow-y: auto;
+    border: 1px solid #eee;
+    margin-top: 15px;
+}
+
+.full-table {
+    width: 100%;
+    min-width: 2000px;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.full-table th {
+    background: #f8fbff;
+    padding: 12px 8px;
+    border: 1px solid #eee;
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+.full-table td {
+    padding: 10px 8px;
+    border: 1px solid #eee;
+    text-align: center;
+    color: #333;
+}
+
+.compass-icon {
+    position: absolute;
+    top: 70px;
+    right: 30px;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.9);
+    padding: 8px;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    border: 1px solid #e1e9f1;
+    z-index: 10;
+}
+
+@keyframes point-glow {
+    0% {
+        box-shadow: 0 0 5px currentColor;
+        transform: scale(1.3);
+    }
+
+    50% {
+        box-shadow: 0 0 40px currentColor;
+        transform: scale(2.0);
+    }
+
+    100% {
+        box-shadow: 0 0 5px currentColor;
+        transform: scale(1.3);
+    }
+}
+
+.draw-toolbar {
+    position: absolute;
+    top: 70px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 200;
+    background: rgba(0, 0, 0, 0.85);
+    padding: 8px 20px;
+    border-radius: 4px;
+    display: none;
+    flex-direction: row;
+    align-items: center;
+    gap: 15px;
+    color: #fff;
+    border: 1px solid var(--primary-blue);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+    min-width: max-content;
+    white-space: nowrap;
+}
+
+.draw-tip {
+    font-size: 13px;
+    color: #85C6F1;
+    font-weight: bold;
+    margin-right: 5px;
+}
+
+/* --- 剖面图工作台：提升层级至抽屉之上 --- */
+.profile-workbench {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: #fff;
+    z-index: 6000 !important; /* 确保高于 drawer-comp 的 5000 */
+    display: none;
+    flex-direction: column;
+    box-shadow: 0 0 20px rgba(0,0,0,0.2);
+    transition: transform 0.3s ease;
+}
+
+/* --- 剖面图科技感方框（全新 3D 玻璃样式） --- */
+/* --- 优化后的科技感对比分析小方框 --- */
+#profile-mini-trigger {
+    position: absolute;
+    bottom: 50px;
+    right: 30px;
+    /* 确保在所有层级最上方，不被抽屉(9999)遮挡 */
+    z-index: 6005;
+    display: none;
+
+    /* 窗口缩小，保持正方形比例 */
+    width: 68px;
+    height: 68px;
+
+    /* 玻璃拟态：深蓝色半透明背景 */
+    background: rgba(0, 30, 60, 0.75);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+
+    /* 3D 边框与发光感 */
+    border: 1px solid rgba(0, 242, 255, 0.5);
+    box-shadow:
+        0 0 15px rgba(0, 242, 255, 0.2),
+        inset 0 0 10px rgba(0, 242, 255, 0.2);
+
+    cursor: pointer;
+    border-radius: 4px; /* 轻微圆角增加高级感 */
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    animation: tech-float-new 4s infinite ease-in-out;
+
+    /* 内部元素绝对居中 */
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 装饰性 L 型直角 - 尺寸更精细 */
+.tech-corner-tl, .tech-corner-br {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-color: #00F2FF;
+    border-style: solid;
+    filter: drop-shadow(0 0 3px #00F2FF);
+    pointer-events: none;
+}
+.tech-corner-tl { top: -2px; left: -2px; border-width: 2.5px 0 0 2.5px; }
+.tech-corner-br { bottom: -2px; right: -2px; border-width: 0 2.5px 2.5px 0; }
+
+/* 内部内容区域 */
+.tech-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    width: 100%;
+}
+
+/* 图标缩小并高亮 */
+.tech-icon svg {
+    width: 24px;
+    height: 24px;
+    filter: drop-shadow(0 0 5px #00F2FF);
+    margin-bottom: 3px;
+}
+
+/* 文字：纯白+极强外发光 */
+.tech-label {
+    font-size: 11px; /* 字号缩小 */
+    font-weight: bold;
+    color: #FFFFFF !important;
+    text-shadow: 0 0 8px #00F2FF, 1px 1px 2px #000;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+/* 辅助英文缩小 */
+.tech-sub-text {
+    font-size: 7px;
+    color: #00F2FF;
+    font-weight: bold;
+    letter-spacing: 1px;
+    transform: scale(0.85);
+    margin-top: -1px;
+    opacity: 0.8;
+}
+
+/* 悬停时的 3D 抬升效果 */
+#profile-mini-trigger:hover {
+    background: rgba(0, 50, 100, 0.9);
+    border-color: #FFFFFF;
+    transform: translateY(-5px) scale(1.05);
+    box-shadow: 0 10px 25px rgba(0, 242, 255, 0.5);
+}
+
+@keyframes tech-float-new {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+.profile-header {
+    height: 50px;
+    background: #f8fbff;
+    border-bottom: 1px solid #e1e9f1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+}
+
+.profile-body {
+    flex: 1;
+    padding: 20px;
+    position: relative;
+}
+
+#profile-chart {
+    width: 100%;
+    height: 100%;
+}
+
+.point-obj.selected {
+    border: 3px solid #fff;
+    box-shadow: 0 0 15px #fff;
+    transform: scale(1.3);
+}
+
+.custom-dropdown-content {
+    display: none;
+    position: absolute;
+    top: calc(100% + 5px); /* 与输入框保持微小间距 */
+    left: 0;
+    background: #ffffff;
+    border: 1px solid #1c3d90;
+    border-radius: 4px;
+    z-index: 99999 !important; /* 绝对最高层级 */
+    padding: 8px 0;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4); /* 增强投影，提升视觉层次 */
+    min-width: 240px;
+    max-height: 60vh; /* 根据屏幕高度动态限制，防止底部超出屏幕 */
+    overflow-y: auto;
+}
+
+/* 针对移动端或小屏幕的适配 */
+@media screen and (max-height: 600px) {
+.custom-dropdown-content {
+    box-sizing: border-box;
+}
+}
+
+/* --- 地质模型下拉面板美化 --- */
+#map-view-dropdown {
+    min-width: 130px; /* 与按钮宽度严格一致 */
+    width: 130px;
+    background: #ffffff;
+    border: 1px solid #dcdfe6;
+    border-radius: 4px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12); /* 柔和阴影 */
+    margin-top: 4px;
+    padding: 4px 0;
+    font-family: "Microsoft YaHei", sans-serif;
+    overflow: hidden;
+}
+
+/* 列表项样式 */
+.custom-dropdown-item {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    gap: 10px;
+}
+
+.custom-dropdown-item:hover {
+    background-color: #f5f7fa; /* 经典的浅灰交互色 */
+}
+
+/* 字体合适：统一 13px */
+.custom-dropdown-item span {
+    font-size: 13px;
+    color: #4b5563;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+/* 复选框美化：使用主色调 */
+.custom-dropdown-item input[type="checkbox"] {
+    cursor: pointer;
+    width: 15px;
+    height: 15px;
+    accent-color: #1c3d90; /* 浏览器原生美化，使用您的主蓝色 */
+    margin: 0;
+}
+
+/* 分隔线美化 */
+#map-view-dropdown hr {
+    border: 0;
+    border-top: 1px solid #f0f0f0;
+    margin: 4px 8px;
+}
+
+/* 全选项字体加粗 */
+.all-select-text {
+    font-weight: 600;
+    color: #1c3d90 !important;
+}
+
+.custom-dropdown-item:hover {
+    background: #f0f7ff;
+}
+
+.custom-dropdown-item input {
+    cursor: pointer;
+}
+
+/* Header Styles */
+.header-comp {
+    height: 60px;
+    background: rgba(255, 255, 255, 0.5);
+    border-bottom: 1px solid rgba(225, 233, 241, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    z-index: 1000;
+    backdrop-filter: blur(15px);
+}
+
+.header-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 20px;
+    font-weight: bold;
+    color: #1c3d90;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.header-clock {
+    font-family: "Courier New", monospace;
+    font-weight: bold;
+    font-size: 16px;
+    color: #1c3d90;
+}
+
+.header-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+/* Sidebar Styles */
+.side-nav-header {
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--text-primary);
+    border-left: 4px solid #1c3d90;
+    background: rgba(248, 251, 255, 0.3);
+}
+
+.side-nav-item {
+    padding: 12px 24px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: 0.3s;
+    margin: 1px 10px;
+    border-radius: 4px;
+    white-space: nowrap;
+}
+
+.side-nav-item:hover {
+    background: rgba(133, 198, 241, 0.2);
+}
+
+.side-nav-item.active {
+    background: linear-gradient(to right, var(--aux-blue-1), var(--aux-blue-3));
+    color: #1c3d90;
+    font-weight: bold;
+    border-left: 4px solid #1c3d90;
+}
+
+/* Map Module Styles */
+.map-module {
+    position: relative;
+    border: 1px solid #1c3d90;
+    border-radius: 4px;
+    background: #0b1a31;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    overflow: visible !important; /* 允许内部下拉框溢出容器边界 */
+    z-index: 100; /* 提升地图模块整体层级，确保覆盖右侧看板 */
+}
+
+@keyframes map-dark-flash {
+    0% {
+        filter: brightness(1);
+    }
+
+    40% {
+        filter: brightness(0.3);
+    }
+
+    100% {
+        filter: brightness(1);
+    }
+}
+
+.section-flash-active {
+    animation: map-dark-flash 0.4s ease-in-out forwards;
+}
+
+.map-toolbar {
+    padding: 8px 12px;
+    background: #ffffff !important;
+    border-bottom: 1px solid #e1e9f1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    position: relative;
+    z-index: 1000; /* 确保工具栏在地图元素之上 */
+    flex-wrap: wrap;
+}
+
+.map-btn {
+    background: #ffffff;
+    border: 1px solid #d9d9d9;
+    color: #333333;
+    padding: 4px 10px;
+    font-size: clamp(10px, 1vw, 13px);
+    cursor: pointer;
+    border-radius: 2px;
+    min-height: 30px;
+    height: auto;
+    transition: 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    flex-shrink: 1;
+}
+
+.map-btn:hover {
+    background: #f5f5f5;
+}
+
+.map-btn.active {
+    background: var(--primary-blue) !important;
+    border-color: #1c3d90 !important;
+    color: #ffffff !important;
+    font-weight: bold;
+}
+
+#btn-update-range {
+    background: #D6EDFE !important;
+    color: #1c3d90 !important;
+    border-color: var(--aux-blue-1) !important;
+    font-weight: bold;
+}
+
+#btn-update-range.active {
+    background: var(--primary-blue) !important;
+    color: #ffffff !important;
+    border-color: #1c3d90 !important;
+}
+
+input[type="datetime-local"].map-btn {
+    padding: 2px 6px;
+    max-width: 165px;
+}
+
+.map-btn:active {
+    transform: translateY(1px);
+    filter: brightness(0.9);
+}
+
+.btn-profile {
+    background: var(--warn-green) !important;
+    color: #fff;
+    border: none;
+    padding: 4px 12px;
+    font-size: clamp(10px, 1vw, 13px);
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 2px;
+    min-height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+}
+
+.map-viewer {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    cursor: grab;
+    background: #0b1a31;
+    z-index: 1;
+}
+
+.map-canvas {
+    width: 3000px;
+    height: 2500px;
+    background: url('https://img.js.design/assets/img/652613010f36894c798e404b.png') no-repeat center center;
+    background-size: cover;
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+    transition: transform 0.6s cubic-bezier(0.2, 0, 0.2, 1);
+    will-change: transform;
+}
+
+#draw-svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 50;
+}
+
+.point-obj {
+    position: absolute;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    z-index: 10;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.radar-cone {
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    background: conic-gradient(from -30deg at 50% 100%, rgba(102, 177, 255, 0.3) 0deg, transparent 60deg);
+    clip-path: polygon(50% 100%, 0% 0%, 100% 0%);
+    top: -170px;
+    left: -74px;
+    transform-origin: 50% 100%;
+    pointer-events: none;
+    z-index: 4;
+    rotate: var(--radar-rot, 0deg);
+    animation: radar-pulse 4s infinite ease-in-out;
+}
+
+@keyframes radar-pulse {
+
+    0%,
+    100% {
+        opacity: 0.2;
+        scale: 0.95;
+    }
+
+    50% {
+        opacity: 0.6;
+        scale: 1.05;
+    }
+}
+
+.point-focus-center {
+    z-index: 999 !important;
+    animation: center-breathe-glow 1.5s infinite ease-in-out !important;
+}
+
+@keyframes center-breathe-glow {
+    0% {
+        box-shadow: 0 0 20px currentColor;
+        transform: scale(1.6);
+    }
+
+    50% {
+        box-shadow: 0 0 120px 30px currentColor;
+        transform: scale(2.2);
+    }
+
+    100% {
+        box-shadow: 0 0 20px currentColor;
+        transform: scale(1.6);
+    }
+}
+
+.point-focus-center.breathe {
+    animation: center-pulse 1.2s infinite ease-in-out !important;
+}
+
+.point-bubble {
+    position: absolute;
+    top: -48px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 20px;
+    background: #fff;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50% 50% 50% 0;
+    transform: translateX(-50%) rotate(-45deg);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+    border: 2px solid var(--primary-blue);
+    z-index: 12;
+    pointer-events: auto;
+}
+
+.point-bubble span {
+    transform: rotate(45deg);
+    display: block;
+}
+
+.gnss-arrow {
+    position: absolute;
+    width: 4px;
+    height: 60px;
+    background: #fff;
+    top: -44px;
+    left: 14px;
+    transform-origin: center bottom;
+    pointer-events: none;
+    box-shadow: 0 0 15px #fff;
+    border-radius: 2px;
+    z-index: 6;
+}
+
+.gnss-arrow::after {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: -8px;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-bottom: 18px solid #fff;
+}
+
+.point-id {
+    position: absolute;
+    top: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 12px;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.85);
+    padding: 2px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    font-weight: bold;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    z-index: 15;
+    pointer-events: auto;
+}
+
+.point-obj.breathe {
+    animation: pointBreathe 1.5s infinite;
+    z-index: 11;
+}
+
+@keyframes pointBreathe {
+    0% {
+        box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.8);
+        transform: scale(1);
+    }
+
+    70% {
+        box-shadow: 0 0 0 25px rgba(255, 255, 255, 0);
+        transform: scale(1.4);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+.model-tooltip {
+    position: fixed;
+    background: rgba(0, 21, 41, 0.95);
+    color: #fff;
+    padding: 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    pointer-events: none;
+    z-index: 3000;
+    display: none;
+    border: 1px solid var(--primary-blue);
+    backdrop-filter: blur(5px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+    line-height: 1.6;
+    transition: none;
+}
+
+/* --- 底部抽屉样式修正：隐藏折叠内容 --- */
+/* --- 底部抽屉组件：整体布局 --- */
+.drawer-comp {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: transparent;
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    transform: translateY(calc(100% - 32px));
+    z-index: 5000 !important;
+}
+
+.drawer-comp.active {
+    background: rgba(255, 255, 255, 0.98);
+    border-top: 1px solid #1c3d90;
+    transform: translateY(0);
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.drawer-bar {
+    height: 32px;
+    background: linear-gradient(180deg, #85C6F1 0%, #1c3d90 100%);
+    color: #fff;
+    text-align: center;
+    line-height: 32px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: bold;
+    border-radius: 12px 12px 0 0;
+    letter-spacing: 1px;
+}
+
+.drawer-icons {
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr); /* 严格6列布局 */
+    gap: 12px;
+    height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: all 0.4s ease;
+}
+
+/* 1. 压缩抽屉内部容器的间距 */
+.drawer-comp.active .drawer-icons {
+    padding: 8px 20px; /* 大幅缩小上下内边距 */
+    height: auto;
+    opacity: 1;
+    gap: 6px; /* 缩小图标之间的间距 */
+}
+
+.drawer-btn {
+    cursor: pointer;
+    font-size: 11px;
+    color: var(--text-secondary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: 0.3s;
+}
+
+/* --- 右侧看板面板：设置固定宽度防止受挤压 --- */
+.dash-panels {
+    width: 450px;
+    min-width: 450px;
+    flex-shrink: 0; /* 禁止收缩，确保右侧看板空间 */
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: 100%;
+    overflow: hidden;
+}
+
+.dash-panels::-webkit-scrollbar {
+    display: none;
+}
+
+.dash-row {
+    display: flex;
+    gap: 12px;
+    height: 230px;
+    flex-shrink: 0;
+}
+
+.glass-panel {
+    background: rgba(255, 255, 255, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 8px;
+    padding: 10px;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+    display: flex;
+    flex-direction: column;
+}
+
+.dash-title {
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 12px;
+    border-left: 4px solid #1c3d90;
+    padding-left: 10px;
+    color: var(--text-primary);
+}
+
+.dash-chart {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+}
+
+.table-panel {
+    flex: none !important;
+    height: 275px;
+    display: flex;
+    flex-direction: column;
+    background: #ffffff !important;
+    border: 1px solid #e0e4e8 !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05) !important;
+}
+
+.dash-panels>.glass-panel:last-child {
+    flex: 1 !important;
+    height: auto !important;
+    min-height: 0;
+}
+
+.table-wrapper {
+    flex: 1;
+    overflow: hidden !important;
+}
+
+.dash-table {
+    border-collapse: collapse;
+    width: 100%;
+    color: #333;
+}
+
+.dash-table th {
+    color: #000000;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 12px 8px;
+    text-align: center;
+    border-bottom: 2px solid #eee;
+    background: #fafafa;
+}
+
+.dash-table tr {
+    border-bottom: 1px solid #f0f0f0;
+    transition: background 0.2s;
+}
+
+.dash-table tr:hover {
+    background: #f9fbff;
+}
+
+.dash-table td {
+    padding: 10px 4px;
+    text-align: center;
+    font-size: 12px;
+    border: none;
+}
+
+.row-red-active {
+    background-color: #fff1f0 !important;
+}
+
+.row-red-active td {
+    color: #f5222d !important;
+    font-weight: bold;
+}
+
+.mini-pager {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: #000;
+}
+
+.pager-btn {
+    cursor: pointer;
+    padding: 1px 6px;
+    border: 1px solid #000;
+    border-radius: 3px;
+    transition: 0.2s;
+    background: transparent;
+    color: #000;
+}
+
+.pager-btn:hover:not(.disabled) {
+    background: #000;
+    color: #fff;
+}
+
+.pager-btn.disabled {
+    opacity: 0.2;
+    cursor: not-allowed;
+}
+
+/* 强化翻页按钮视觉效果 */
+.offline-pager-ctrl .pager-btn {
+    padding: 4px 12px;
+    background: #ffffff;
+    border: 1px solid #1c3d90;
+    color: #1c3d90;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+}
+
+.offline-pager-ctrl .pager-btn:hover:not(.disabled) {
+    background: #1c3d90;
+    color: #ffffff;
+}
+
+.offline-pager-ctrl .pager-btn.disabled {
+    border-color: #ccc;
+    color: #ccc;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+/* 固定表格行高，防止空行坍塌 */
+#offline-table-body tr {
+    height: 42px;
+}
+
+/*抽屉样式*/
+/* 监测设备按钮选中状态：左侧显示勾选标识 */
+/* --- 过滤按钮样式：常规与选中状态 --- */
+/* --- 抽屉按钮及雷达交互增强样式 --- */
+/* 2. 压缩每一个监测类型按钮的大小 */
+.filter-item {
+    padding: 4px 12px !important; /* 取消左侧固定边距，改为统一左右边距 */
+    border: 1px solid #d9e4ef;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    color: #4b5563;
+    background: #fff;
+    position: relative;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    justify-content: center; /* 核心修改：文字内容居中 */
+    gap: 8px; /* 增加文字与雷达+号之间的间距 */
+    height: 32px;
+}
+/* 雷达按钮特殊容器 */
+.radar-item { position: relative; padding-right: 10px !important; }
+
+/* 雷达 + 号按钮：默认隐藏 */
+.radar-plus {
+    display: none;
+    width: 18px; /* 从 22px 减小到 18px */
+    height: 18px;
+    background: #fff;
+    color: #71C446;
+    border: 1px solid #71C446;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 16px;
+    font-size: 14px;
+    font-weight: bold;
+    transition: 0.3s;
+    margin-left: 4px;
+}
+
+/* 选中状态下显示 + 号 */
+.filter-item.checked .radar-plus { display: inline-block; }
+
+/* 云图激活时的 + 号样式 */
+.radar-plus.cloud-active {
+    background: #71C446;
+    box-shadow: 0 0 10px rgba(113, 196, 70, 0.6);
+    transform: rotate(45deg); /* 激活时变为 x 形状或倾斜 */
+}
+
+.filter-item:hover {
+    border-color: #1c3d90;
+    background: #f8fbff;
+    transform: translateY(-2px);
+}
+
+.filter-item.checked {
+    border-color: #1c3d90 !important;
+    color: #1c3d90 !important;
+    background: #eef6ff !important;
+    font-weight: bold;
+}
+
+.filter-item.checked::before {
+    content: '✔';
+    position: absolute;
+    left: 8px; /* 固定在左侧，不参与 flex 居中计算 */
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    color: #71C446;
+}
+
+.filter-item.all-btn.checked {
+    background: #1c3d90 !important;
+    color: #fff !important;
+}
+
+.filter-item.all-btn {
+    border: 1px dashed #1c3d90;
+    color: #1c3d90;
+    background: #f0f7ff;
+}
+
+.filter-item.all-btn.checked {
+    background: #1c3d90 !important;
+    color: #fff !important;
+    border-style: solid;
+}
+/* 雷达监测特殊样式：右侧的 + 按钮 */
+.radar-plus {
+    display: none; /* 默认隐藏 */
+    width: 22px;
+    height: 22px;
+    background: #fff;
+    color: #71C446;
+    border: 1px solid #71C446;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 20px;
+    font-size: 18px;
+    font-weight: bold;
+    transition: 0.3s;
+    margin-left: 8px;
+}
+
+/* 当雷达被选中时，显示 + 按钮 */
+.filter-item.checked .radar-plus {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 当云图激活（点击了+）时，变为绿色背景白色字 */
+.radar-plus.cloud-active {
+    background: #71C446 !important;
+    color: #fff !important;
+    transform: rotate(45deg); /* 变为 X */
+}
+
+/* --- 雷达照射扇面样式：超大范围覆盖校准 --- */
+.radar-fan-layer {
+    position: absolute;
+    width: 2800px; /* 增大照射半径至 2800px 以确保覆盖全区最远处 */
+    height: 2800px;
+    pointer-events: none;
+    z-index: 5;
+    /* 增强扇形发散感渐变 */
+    background: conic-gradient(from -35deg at 50% 100%,
+                rgba(113, 196, 70, 0) 0deg,
+                rgba(113, 196, 70, 0.45) 35deg,
+                rgba(113, 196, 70, 0) 70deg);
+    /* 裁剪为标准 70 度照射扇面 */
+    clip-path: polygon(50% 100%, 0% 0%, 100% 0%);
+    /* 旋转中心锁定在扇形底部的发散点 */
+    transform-origin: 50% 100%;
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 内部文字标识 */
+.radar-fan-label {
+    position: absolute;
+    top: 15%;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #fff;
+    font-size: 14px;
+    font-weight: bold;
+    text-shadow: 0 0 8px rgba(0,0,0,0.8);
+    background: rgba(0,0,0,0.3);
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+
+/* --- 遥感卫星全域超大遮罩层：覆盖范围扩充至 20000px --- */
+.sat-green-overlay {
+    position: absolute;
+    /* 设置极大的负偏移和尺寸，确保缩放/拖拽时全覆盖 */
+    top: -10000px;
+    left: -10000px;
+    width: 20000px;
+    height: 20000px;
+    background: rgba(113, 196, 70, 0.12); /* 保持高透明度清透感 */
+    z-index: 2; /* 位于模型层之上，点位图标之下 */
+    pointer-events: none; /* 关键：鼠标穿透，保证地质模型可自由拖拽 */
+    transition: opacity 0.4s ease;
+}
+/*抽屉样式结束*/
+
+/*导出表格背景 */
+.modal-content {
+    background: #ffffff !important; /* 强制背景为纯白色 */
+    border-radius: 8px;
+    padding: 24px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    position: relative;
+    border: 1px solid #dbe3eb;
+    max-width: 90vw;
+}
+/*GNSS监测点矢量箭头*/
+.map-vector-arrow {
+    position: absolute;
+    bottom: 50%;
+    left: 50%;
+    width: 4px; /* 增大箭身宽度 (原2px) */
+    background: #ffffff;
+    transform-origin: bottom center; /* 锚点保持在中心 */
+    pointer-events: none;
+    z-index: 10;
+    box-shadow: 0 0 4px rgba(0,0,0,0.6); /* 增强阴影 */
+    transition: all 0.3s ease;
+    border-radius: 2px; /* 让箭身稍微圆润一点 */
+}
+
+.map-vector-arrow::before {
+    content: '';
+    position: absolute;
+    top: -2px; /* 微调头部位置以适配更粗的箭身 */
+    left: 50%;
+    transform: translateX(-50%);
+    border-left: 7px solid transparent;  /* 增大头部宽度 (原4px) */
+    border-right: 7px solid transparent; /* 增大头部宽度 (原4px) */
+    border-bottom: 14px solid #ffffff;   /* 增大头部高度 (原8px) */
+    filter: drop-shadow(0 -2px 2px rgba(0,0,0,0.3)); /* 为头部单独增加一点投影 */
+}
+
+/* 对比分析浮动小窗样式 */
+.compare-float-card {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    width: 160px;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid var(--primary-blue);
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+    z-index: 100;
+    transition: all 0.3s ease;
+    overflow: hidden;
+    user-select: none;
+}
+
+.compare-float-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(133, 198, 241, 0.4);
+}
+
+.compare-float-card .card-header {
+    background: var(--primary-blue);
+    color: white;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.compare-float-card .card-body {
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.compare-float-card .status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #71C446; /* 默认绿色 */
+    box-shadow: 0 0 5px rgba(113, 196, 70, 0.5);
+}
+
+.compare-float-card #compare-status-text {
+    font-size: 13px;
+    color: var(--text-primary);
+}
+
+.compare-float-card .card-footer {
+    border-top: 1px solid #eee;
+    padding: 4px;
+    font-size: 11px;
+    color: #999;
+    text-align: center;
+    background: #fafafa;
+}
+
+
+
+/* =========================================================
+   全局下拉栏分类独立布局 (140px 窄版 + 双端对齐)
+   ========================================================= */
+
+/* =========================================================
+   全局下拉栏强制布局 (在您提供的基础上修改与添加)
+   ========================================================= */
+
+/* --- 基础包装容器 --- */
+.dropdown-wrapper {
+    position: relative !important;
+    display: inline-flex !important;
+    width: 140px !important; /* 统一触发器宽度基准 */
+    vertical-align: middle;
+}
+
+/* 1. 统一触发器样式（保持原有 140px 逻辑） */
+#map-view-btn,
+#map-region-btn,
+#map-point-input,
+#an-region-btn,
+#an-point-input,
+#metric-select-btn {
+    width: 140px !important;
+    min-width: 140px !important;
+    padding: 0 8px !important;
+    font-size: 13px !important;
+    box-sizing: border-box !important;
+    text-align: center !important; /* 新增：强制文字居中 */
+}
+
+/* 2. 统一面板基础样式 */
+.custom-dropdown-content,
+#metric-items-container {
+    /* 默认依然保持与触发框同宽 */
+    width: 140px !important;
+    min-width: 140px !important;
+    padding: 4px 0 !important;
+    box-sizing: border-box !important;
+    background: #ffffff !important;
+    border: 1px solid #1c3d90 !important;
+    position: absolute !important;
+    top: 100% !important;
+    z-index: 10000 !important;
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* --- 核心修改：首页监测点与指标选择器面板自适应文字长度 --- */
+
+/* 首页监测点下拉面板 (#map-point-dropdown) */
+#map-point-dropdown {
+    width: auto !important;          /* 覆盖固定宽度，改为自适应 */
+    max-width: 300px !important;    /* 设定合理上限防止过长 */
+    left: 0 !important;              /* 左端对齐 */
+    right: auto !important;
+}
+
+/* 指标选择器下拉面板 (#metric-items-container) */
+#metric-items-container {
+    width: auto !important;          /* 覆盖固定宽度，改为自适应 */
+    max-width: 350px !important;    /* 设定上限 */
+    left: 0 !important;              /* 左端对齐 */
+    right: auto !important;          /* 允许向右侧自然延伸 */
+}
+
+/* 确保这两个面板内的选项文字不换行，以撑开容器 */
+#map-point-dropdown .custom-dropdown-item,
+#metric-items-container .multi-item {
+    white-space: nowrap !important;  /* 强制文字不换行 */
+    padding: 6px 15px !important;    /* 增加左右间距增加美感 */
+    width: auto !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+/* --- 其余逻辑保持不变 (分析弹窗部分) --- */
+
+#analysis-modal .custom-dropdown-content {
+    right: 0 !important;
+    left: auto !important;
+}
+
+#analysis-modal .filter-group {
+    position: relative !important;
+}
+
+/* 分析弹窗区域触发器样式优化 */
+#an-region-btn {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    position: relative !important;
+}
+
+#an-region-btn::after {
+    content: "▼" !important; /* 恢复箭头显示，或使用您喜欢的字符 */
+    font-size: 10px !important;
+    color: #666 !important;
+    position: absolute !important;
+    right: 8px !important;
+}
+
+#an-region-label {
+    flex: 1 !important;
+    text-align: center !important;
+    margin-right: 12px !important; /* 为箭头留出空间 */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 移除按钮内多余的下拉箭头 span */
+#an-region-btn > span:not(#an-region-label) {
+    display: none !important;
+}
+
+/* 强制统一指标下拉菜单样式 */
+#metric-items-container {
+    width: 260px !important;       /* 增加宽度以适应长文字 */
+    max-height: 450px !important;  /* 增加高度，减少滚动频率 */
+    overflow-y: auto !important;
+    padding: 0 !important;
+    border: 1px solid #1c3d90 !important;
+}
+
+/* 分组标题样式 */
+.menu-group-title {
+    padding: 6px 12px;
+    background: #f0f4f8;
+    color: #666;
+    font-size: 11px;
+    font-weight: bold;
+    border-bottom: 1px solid #eef2f6;
+}
+
+/* 选项样式优化 */
+#metric-items-container .multi-item {
+    padding: 8px 15px !important;
+    white-space: nowrap;
+}
+
+#metric-items-container .sub-item {
+    padding-left: 25px !important; /* 缩进感 */
+}
+/* 在 style.css 末尾添加，确保演变图容器高度充足 */
+#chart-evolution {
+    width: 100%;
+    height: 100%;
+    min-height: 180px;
+}
